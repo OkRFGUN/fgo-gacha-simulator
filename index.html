@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FGO 召唤模拟</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg" aria-hidden="true"></div>
+    <div class="bgGrain" aria-hidden="true"></div>
+
+    <div class="cinema" id="cinema" aria-hidden="true">
+      <div class="cinemaVignette"></div>
+      <div class="summon summonCinema" id="summonCinema">
+        <div class="summonFx">
+          <div class="magicCircle"></div>
+          <div class="ring ring1"></div>
+          <div class="ring ring2"></div>
+          <div class="ring ring3"></div>
+          <div class="burst"></div>
+          <div class="whiteFlash"></div>
+          <div class="spark sparkA"></div>
+          <div class="spark sparkB"></div>
+          <div class="spark sparkC"></div>
+          <div class="spark sparkD"></div>
+          <div class="spark sparkE"></div>
+        </div>
+        <div class="summonText" id="summonTextCinema">Connecting</div>
+      </div>
+    </div>
+
+    <div class="spotlight" id="spotlight" aria-hidden="true">
+      <div class="spotlightGlow"></div>
+      <div class="spotlightCard">
+        <img class="spotlightArt" id="spotlightArt" alt="" />
+        <div class="spotlightMeta">
+          <div class="spotlightRarity" id="spotlightRarity">★★★★★</div>
+          <div class="spotlightName" id="spotlightName">从者名</div>
+          <div class="spotlightClass" id="spotlightClass">Saber</div>
+        </div>
+      </div>
+      <button class="btn primary spotlightBtn" id="btnSpotlightClose" type="button">继续</button>
+    </div>
+
+    <main class="app" aria-label="FGO 召唤模拟">
+      <header class="hud">
+        <div class="hudLeft">
+          <div class="logoMark">FGO</div>
+          <div>
+            <h1 class="title">召唤模拟</h1>
+            <p class="subtitle">娱乐向本地模拟 · 支持卡池预设与召唤演出</p>
+          </div>
+        </div>
+
+        <div class="hudCenter">
+            <div class="resource">
+                <span class="resourceLabel">圣晶石</span>
+                <span class="resourceValue" id="sqCount">30</span>
+                <button class="btn tiny" id="addSqBtn" type="button">+10</button>
+                <button class="btn tiny" id="add100SqBtn" type="button">+100</button>
+            </div>
+          <div class="resource">
+            <span class="resourceLabel">五星计数</span>
+            <span class="resourceValue" id="pityHUD">0 / —</span>
+          </div>
+          <span class="badge" id="bannerBadge">常驻池</span>
+        </div>
+
+        <div class="hudRight">
+          <button class="btn ghost" id="btnToggleDock" type="button" title="显示/隐藏侧栏">侧栏</button>
+          <button class="btn ghost" id="btnReset" type="button">重置</button>
+          <button class="btn ghost" id="btnSettings" type="button">设置</button>
+        </div>
+      </header>
+
+      <section class="hall">
+        <div class="stageWrap">
+          <div class="stage" aria-label="召唤舞台">
+            <div class="stageTop">
+              <div class="stageTitle">Summon Result</div>
+              <div class="stageHint" id="stageHint">选择卡池后点击召唤</div>
+            </div>
+
+            <div class="summon summonStage" id="summon" aria-hidden="true">
+              <div class="summonFx">
+                <div class="magicCircle"></div>
+                <div class="ring ring1"></div>
+                <div class="ring ring2"></div>
+                <div class="ring ring3"></div>
+                <div class="burst"></div>
+                <div class="whiteFlash"></div>
+              </div>
+              <div class="summonText" id="summonText">Connecting</div>
+            </div>
+
+            <div class="reveal" id="reveal" aria-live="polite"></div>
+          </div>
+
+          <div class="summonBar">
+            <button class="btn summonBtn" id="btnSingle" type="button">
+              <span class="summonBtnTitle">单次召唤</span>
+              <span class="summonBtnCost">1 QP</span>
+            </button>
+            <button class="btn summonBtn summonBtnTen" id="btnTen" type="button">
+              <span class="summonBtnTitle">十连召唤</span>
+              <span class="summonBtnCost">10 QP</span>
+            </button>
+            <button class="btn ghost" id="btnSkip" type="button" disabled>跳过演出</button>
+          </div>
+        </div>
+
+        <aside class="dock" id="dock">
+          <div class="dockSection">
+            <div class="dockTitle">卡池</div>
+            <div class="bannerList" id="bannerList"></div>
+          </div>
+
+          <div class="dockSection stats">
+            <div class="statCard"><span>已抽</span><strong id="statTotal">0</strong></div>
+            <div class="statCard ssr"><span>五星</span><strong id="statSSR">0</strong></div>
+            <div class="statCard sr"><span>四星</span><strong id="statSR">0</strong></div>
+            <div class="statCard r"><span>三星</span><strong id="statR">0</strong></div>
+          </div>
+
+          <div class="dockSection">
+            <div class="dockTitle">规则</div>
+            <ul class="noteList" id="ruleSummary"></ul>
+          </div>
+
+          <div class="dockSection historyDock">
+            <div class="historyHead">
+              <div class="dockTitle">记录</div>
+              <div class="historyActions">
+                <button class="btn tiny" id="btnCopy" type="button">复制</button>
+                <button class="btn tiny" id="btnDownload" type="button">导出</button>
+              </div>
+            </div>
+            <div class="historyList" id="historyList"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog class="dialog" id="detailDialog" aria-label="从者详情">
+      <div class="dialogInner detailInner">
+        <button class="iconBtn detailClose" id="btnDetailClose" type="button" aria-label="关闭">✕</button>
+        <img class="detailArt" id="detailArt" alt="" />
+        <div class="detailMeta">
+          <div class="detailName" id="detailName"></div>
+          <div class="detailSub" id="detailSub"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="settingsDialog" aria-label="设置">
+      <form method="dialog" class="dialogInner" id="settingsForm">
+        <div class="dialogHead">
+          <div>
+            <div class="dialogTitle">设置</div>
+            <div class="dialogSub">概率、保底、音效与演出强度</div>
+          </div>
+          <button class="iconBtn" id="btnCloseSettings" type="button" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="grid">
+          <label class="field">
+            <span class="fieldLabel">卡池名称</span>
+            <input id="inpBannerName" type="text" maxlength="24" />
+          </label>
+
+          <label class="field">
+            <span class="fieldLabel">概率（总和 100%）</span>
+            <div class="triple">
+              <div class="miniField"><span>五星</span><input id="inpRateSSR" type="number" min="0" max="100" step="0.1" /></div>
+              <div class="miniField"><span>四星</span><input id="inpRateSR" type="number" min="0" max="100" step="0.1" /></div>
+              <div class="miniField"><span>三星</span><input id="inpRateR" type="number" min="0" max="100" step="0.1" /></div>
+            </div>
+            <small class="help" id="rateHelp"></small>
+          </label>
+
+          <label class="field checkboxRow">
+            <input id="chkTenGuarantee" type="checkbox" />
+            <span>十连保底：至少 1 张四星及以上</span>
+          </label>
+
+          <label class="field checkboxRow">
+            <input id="chkPitySSR" type="checkbox" />
+            <span>五星硬保底（N 抽必出）</span>
+          </label>
+
+          <label class="field" id="pityWrap">
+            <span class="fieldLabel">保底 N</span>
+            <input id="inpPityN" type="number" min="1" max="2000" step="1" />
+          </label>
+
+          <label class="field checkboxRow">
+            <input id="chkSound" type="checkbox" />
+            <span>音效</span>
+          </label>
+
+          <label class="field checkboxRow">
+            <input id="chkReduceMotion" type="checkbox" />
+            <span>减少动画</span>
+          </label>
+
+          <label class="field checkboxRow">
+            <input id="chkSpotlightSSR" type="checkbox" checked />
+            <span>五星特写演出</span>
+          </label>
+        </div>
+
+        <div class="dialogFoot">
+          <button class="btn ghost" id="btnCancelSettings" type="button">取消</button>
+          <button class="btn primary" id="btnSaveSettings" value="default" type="submit">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
